@@ -24,21 +24,33 @@ def is_number_column(values):
             return False
     return len(values) > 0
 
-# Values of the trigger that produced each image, from the .adc file
-TRIGGER_COLUMNS = ["run_time", "grab_time_start", "trigger_number", "peak_a", "pmt_a", "peak_b", "pmt_b",
-                   "grab_time_end", "adc_time", "signal_length", "inhibit_time", "status", "time_of_flight",
-                   "start_point"]
+# Values of the trigger that produced each image, from the .adc file: libifcb key -> column name, written as
+# object_<name>. Every number column ends with its unit (McLane IFCB manual Rev. 20.E.05, appendix C);
+# start_point and signal_length are left out: placeholders of older hardware, always 0.
+TRIGGER_COLUMNS = {"run_time": "run_time_s", "grab_time_start": "grab_time_start_s", "trigger_number": "trigger_number",
+                   "peak_a": "peak_a_v", "pmt_a": "pmt_a_v", "peak_b": "peak_b_v", "pmt_b": "pmt_b_v",
+                   "grab_time_end": "grab_time_end_s", "adc_time": "adc_time_s", "inhibit_time": "inhibit_time_s",
+                   "status": "status", "time_of_flight": "time_of_flight_us"}
 
-# Instrument settings and counts of the bin, from the .hdr file (keys as libifcb names them). An IFCB keeps two sets
-# of settings: sample_type says which one the run used (Normal, or Alternative for the alt_ settings).
-HDR_SETTINGS = ["sample_type", "camera_gain",
-                "syringe_sample_volume", "flashlamp_control_voltage", "pmt_trigger_selection_daq_mcc_only",
-                "pmt_a_high_voltage", "pmt_a_trigger_threshold_daq_mcc_only",
-                "pmt_b_high_voltage", "pmt_b_trigger_threshold_daq_mcc_only",
-                "alt_syringe_sample_volume", "alt_flashlamp_control_voltage", "alt_pmt_trigger_selection_daq_mcc_only",
-                "alt_pmt_a_high_voltage", "alt_pmt_a_trigger_threshold_daq_mcc_only",
-                "alt_pmt_b_high_voltage", "alt_pmt_b_trigger_threshold_daq_mcc_only",
-                "trigger_count", "roi_count"]
+# Instrument settings and counts of the bin, from the .hdr file: libifcb key -> column name, written as acq_<name>.
+# An IFCB keeps two sets of settings: sample_type says which one the run used (Normal, or Alternative for alt_).
+# The manual gives no unit for the flashlamp control value and the camera gain.
+HDR_SETTINGS = {"sample_type": "sample_type", "camera_gain": "camera_gain",
+                "syringe_sample_volume": "syringe_sample_volume_ml",
+                "flashlamp_control_voltage": "flashlamp_control_voltage",
+                "pmt_trigger_selection_daq_mcc_only": "pmt_trigger_selection_daq_mcc_only",
+                "pmt_a_high_voltage": "pmt_a_high_voltage_v",
+                "pmt_a_trigger_threshold_daq_mcc_only": "pmt_a_trigger_threshold_daq_mcc_only_v",
+                "pmt_b_high_voltage": "pmt_b_high_voltage_v",
+                "pmt_b_trigger_threshold_daq_mcc_only": "pmt_b_trigger_threshold_daq_mcc_only_v",
+                "alt_syringe_sample_volume": "alt_syringe_sample_volume_ml",
+                "alt_flashlamp_control_voltage": "alt_flashlamp_control_voltage",
+                "alt_pmt_trigger_selection_daq_mcc_only": "alt_pmt_trigger_selection_daq_mcc_only",
+                "alt_pmt_a_high_voltage": "alt_pmt_a_high_voltage_v",
+                "alt_pmt_a_trigger_threshold_daq_mcc_only": "alt_pmt_a_trigger_threshold_daq_mcc_only_v",
+                "alt_pmt_b_high_voltage": "alt_pmt_b_high_voltage_v",
+                "alt_pmt_b_trigger_threshold_daq_mcc_only": "alt_pmt_b_trigger_threshold_daq_mcc_only_v",
+                "trigger_count": "trigger_count", "roi_count": "roi_count"}
 HDR_TEXT_SETTINGS = ["sample_type"]
 
 
@@ -95,11 +107,11 @@ class IFCBEntryProvider:
                 "sample_id": "[t]",
             }
         # The trigger values are values of each image: object columns (one acquisition = one bin)
-        for key in TRIGGER_COLUMNS:
-            self.ecotaxa_table_header["object_" + key] = "[f]"
+        for name in TRIGGER_COLUMNS.values():
+            self.ecotaxa_table_header["object_" + name] = "[f]"
         # The instrument settings of the bin, from its .hdr file
-        for key in HDR_SETTINGS:
-            self.ecotaxa_table_header["acq_" + key] = "[t]" if key in HDR_TEXT_SETTINGS else "[f]"
+        for key, name in HDR_SETTINGS.items():
+            self.ecotaxa_table_header["acq_" + name] = "[t]" if key in HDR_TEXT_SETTINGS else "[f]"
 
         self.static_additions = {
             }
@@ -397,11 +409,11 @@ class IFCBEntryProvider:
                 "acq_operator": self.options["operator_name"],
                 "sample_id": ifcb_bin,
             }
-            for key in TRIGGER_COLUMNS:
-                record["object_" + key] = trigger_values[key]
+            for key, name in TRIGGER_COLUMNS.items():
+                record["object_" + name] = trigger_values[key]
             header = self.roi_readers[self.reader_index].header
-            for key in HDR_SETTINGS:
-                record["acq_" + key] = hdr_value(header, key)
+            for key, name in HDR_SETTINGS.items():
+                record["acq_" + name] = hdr_value(header, key)
 
             # Add in denormalised data for the whole sample
             for key in self.static_additions.keys():
