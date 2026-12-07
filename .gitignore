@@ -1,6 +1,9 @@
 testdata/
 testout/
 
+# Don't include auto-generated version string
+src/seastartool/version_string.py
+
 docs/main.aux
 docs/main.bcf
 docs/main.out
