@@ -586,7 +586,7 @@ class MainJob:
 
             self.log_function("Saved " + str(self.transferred_rois) + " ROIs to EcoTaxa table")
         else:
-            with open(self.options["output_file"], "w") as ecotaxa_md:
+            with open(self.options["output_file"], "w", encoding="utf-8", newline="") as ecotaxa_md: # As in the zips: UTF-8, same line ends on every system
                 ecotaxa_md_writer = csv.DictWriter(ecotaxa_md, fieldnames=self.entry_provider.ecotaxa_table_header.keys(), quoting=csv.QUOTE_NONNUMERIC, delimiter='\t', lineterminator='\n')
                 ecotaxa_md_writer.writeheader()
                 ecotaxa_md_writer.writerow(self.entry_provider.ecotaxa_table_header)
