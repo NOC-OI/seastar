@@ -24,6 +24,37 @@ def is_number_column(values):
             return False
     return len(values) > 0
 
+# Values of the trigger that produced each image, from the .adc file
+TRIGGER_COLUMNS = ["run_time", "grab_time_start", "trigger_number", "peak_a", "pmt_a", "peak_b", "pmt_b",
+                   "grab_time_end", "adc_time", "signal_length", "inhibit_time", "status", "time_of_flight",
+                   "start_point"]
+
+# Instrument settings and counts of the bin, from the .hdr file (keys as libifcb names them). An IFCB keeps two sets
+# of settings: sample_type says which one the run used (Normal, or Alternative for the alt_ settings).
+HDR_SETTINGS = ["sample_type", "camera_gain",
+                "syringe_sample_volume", "flashlamp_control_voltage", "pmt_trigger_selection_daq_mcc_only",
+                "pmt_a_high_voltage", "pmt_a_trigger_threshold_daq_mcc_only",
+                "pmt_b_high_voltage", "pmt_b_trigger_threshold_daq_mcc_only",
+                "alt_syringe_sample_volume", "alt_flashlamp_control_voltage", "alt_pmt_trigger_selection_daq_mcc_only",
+                "alt_pmt_a_high_voltage", "alt_pmt_a_trigger_threshold_daq_mcc_only",
+                "alt_pmt_b_high_voltage", "alt_pmt_b_trigger_threshold_daq_mcc_only",
+                "trigger_count", "roi_count"]
+HDR_TEXT_SETTINGS = ["sample_type"]
+
+
+def hdr_value(header, key):
+    """A setting of the .hdr: text, a number, or None if this IFCB does not record it"""
+    value = header.get(key)
+    if value is None or value.strip() == "":
+        return None
+    if key in HDR_TEXT_SETTINGS:
+        return value.strip()
+    try:
+        return float(value)
+    except ValueError:
+        return None
+
+
 class IFCBEntryProvider:
     def __init__(self, roi_readers, ifcb_ids, job_object, with_images = True, options = {}):
         self.roi_readers = roi_readers
@@ -61,22 +92,14 @@ class IFCBEntryProvider:
                 "acq_operator": "[t]",
                 "acq_instrument": "[t]",
                 "acq_sn": "[t]",
-                "acq_run_time": "[f]",
-                "acq_grab_time_start": "[f]",
-                "acq_trigger_number": "[f]",
-                "acq_peak_a": "[f]",
-                "acq_pmt_a": "[f]",
-                "acq_peak_b": "[f]",
-                "acq_pmt_b": "[f]",
-                "acq_grab_time_end": "[f]",
-                "acq_adc_time": "[f]",
-                "acq_signal_length": "[f]",
-                "acq_inhibit_time": "[f]",
-                "acq_status": "[f]",
-                "acq_time_of_flight": "[f]",
-                "acq_start_point": "[f]",
                 "sample_id": "[t]",
             }
+        # The trigger values are values of each image: object columns (one acquisition = one bin)
+        for key in TRIGGER_COLUMNS:
+            self.ecotaxa_table_header["object_" + key] = "[f]"
+        # The instrument settings of the bin, from its .hdr file
+        for key in HDR_SETTINGS:
+            self.ecotaxa_table_header["acq_" + key] = "[t]" if key in HDR_TEXT_SETTINGS else "[f]"
 
         self.static_additions = {
             }
@@ -355,7 +378,6 @@ class IFCBEntryProvider:
             trigger_values = {}
             for key in roi.trigger.raw.keys():
                 trigger_values[key] = float(roi.trigger.raw[key])
-            trigger_id = self.ifcb_ids[self.reader_index] + "_TN" + str(int(trigger_values["trigger_number"]))
             ifcb_sn = self.ifcb_ids[self.reader_index].split("_")[1][4:]
             extents = [(0, roi.array.shape[0]), (0, roi.array.shape[1])]
             origin_extents = roi.array.shape
@@ -369,26 +391,17 @@ class IFCBEntryProvider:
                 "process_id": ifcb_bin + "_SeaSTAR",
                 "process_date": self.process_time.strftime("%Y-%m-%d"),
                 "process_time": self.process_time.strftime("%H:%M:%S"),
-                "acq_id": trigger_id,
+                "acq_id": ifcb_bin, # One acquisition per bin: the IFCB samples and analyses by itself
                 "acq_instrument": "IFCB",
-                "acq_sn": ifcb_sn,
+                "acq_sn": "IFCB" + ifcb_sn, # As IFCB users name their instrument
                 "acq_operator": self.options["operator_name"],
-                "acq_run_time": trigger_values["run_time"],
-                "acq_trigger_number": trigger_values["trigger_number"],
-                "acq_peak_b": trigger_values["peak_b"],
-                "acq_pmt_b": trigger_values["pmt_b"],
-                "acq_peak_a": trigger_values["peak_a"],
-                "acq_pmt_a": trigger_values["pmt_a"],
-                "acq_grab_time_end": trigger_values["grab_time_end"],
-                "acq_grab_time_start": trigger_values["grab_time_start"],
-                "acq_adc_time": trigger_values["adc_time"],
-                "acq_signal_length": trigger_values["signal_length"],
-                "acq_inhibit_time": trigger_values["inhibit_time"],
-                "acq_status": trigger_values["status"],
-                "acq_time_of_flight": trigger_values["time_of_flight"],
-                "acq_start_point": trigger_values["start_point"],
                 "sample_id": ifcb_bin,
             }
+            for key in TRIGGER_COLUMNS:
+                record["object_" + key] = trigger_values[key]
+            header = self.roi_readers[self.reader_index].header
+            for key in HDR_SETTINGS:
+                record["acq_" + key] = hdr_value(header, key)
 
             # Add in denormalised data for the whole sample
             for key in self.static_additions.keys():
