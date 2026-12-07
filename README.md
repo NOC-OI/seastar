@@ -150,7 +150,7 @@ On Windows:
 1. Double-click `ifcb_app/create_shortcut.bat` once: it puts an **IFCB pipeline** shortcut on the desktop.
 2. Start the app from that shortcut. Keep the black window open while you use the app, and close it to stop the app.
 
-The launcher (`start_ifcb_app.bat`) uses the conda environment `ifcb_app` when there is one, otherwise the Python of the computer. On the first start, it installs the requirements (Streamlit, pandas, Pillow, openpyxl, vl-convert, WHOI ifcb-features and SeaSTAR from the `all-fixes` branch of this fork, which gathers the SeaSTAR fixes of pull request #18 until they are merged). Installing WHOI ifcb-features needs [git](https://git-scm.com).
+The launcher (`start_ifcb_app.bat`) uses the conda environment `ifcb_app` when there is one, otherwise the Python of the computer. On the first start, it installs the requirements (Streamlit, pandas, Pillow, openpyxl, vl-convert, WHOI ifcb-features and SeaSTAR from the `feature/one-acquisition-per-bin` branch of the fork amandaelineau-stack/seastar (pull request #22), until it is released; an older SeaSTAR is replaced at start). Installing WHOI ifcb-features needs [git](https://git-scm.com).
 
 On any system, after the install of the command line section: `python -m streamlit run app.py` in `ifcb_app`.
 
