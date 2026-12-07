@@ -1,9 +1,11 @@
+# Ignore auto-generated version string
+src/seastartool/version_string.py
+
+# Ignore test data
 testdata/
 testout/
 
-# Don't include auto-generated version string
-src/seastartool/version_string.py
-
+# Ignore LaTeX intermediary files
 docs/main.aux
 docs/main.bcf
 docs/main.out
