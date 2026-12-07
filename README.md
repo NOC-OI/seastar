@@ -3,9 +3,11 @@
 SeaSTAR (Sea-faring System for Tagging, Attribution and Redistribution) is a CLI and GUI application for processing biodiversity data collected at sea.
 
 ## Use cases
-Currently SeaSTAR focuses on processing data collected on the IFCB instrument. It has functionality for interactions with EcoTaxa and CRAB.
+Currently SeaSTAR focuses on processing data collected on the IFCB instrument. It has functionality for interactions with EcoTaxa and CRAB. This repository also includes a Streamlit app used by the phytoplankton team at NOC to process IFCB data, which uses SeaSTAR internally.
 
-## How to install and basic use
+## How to install
+SeaSTAR is avaliable on PIP:
+
 ```
 $ pip install seastartool
 Collecting seastartool
@@ -19,31 +21,10 @@ SeaSTAR has in-built help which you can access using:
 $ seastar --help
 ```
 
-For more guides on how to use the software (such as to extract features or generate EcoTaxa tables), see the [wiki](https://github.com/NOC-OI/seastar/wiki).
+## How to use
 
-## An example with the IFCB
-Given an example data:
-```
-raw/
-  D20250810/
-    D20250810T164958_IFCB225.adc
-    D20250810T164958_IFCB225.hdr
-    D20250810T164958_IFCB225.roi
-    D20250810T171346_IFCB225.adc
-    D20250810T171346_IFCB225.hdr
-    D20250810T171346_IFCB225.roi
-    D20250810T173732_IFCB225.adc
-```
+For guides on **how to use the CLI software** (such as to extract features or generate EcoTaxa tables), see the [wiki](https://github.com/NOC-OI/seastar/wiki).
 
-### Extracting features (IFCB)
-```
-$ seastar ifcb_v4_features -i raw/D20250810/*.hdr -o features/D20250810/
-```
+For information on how to use the **Streamlit GUI app**, see documentation in [docs/using-ifcb-streamlit-app.md](./docs/using-ifcb-streamlit-app.md)
 
-### Creating EcoTaxa tables
-```
-$ seastar ifcb_to_ecotaxa -i raw/D20250810/*.hdr ./metadata/A16N_metadata_filtered.csv --operator "Sample Operator" --qcdby "Sample Supervisor" --project "Sample Project" --nonull --ship "Sample Ship" --depth 5 -o
-```
-
-
-
+For information on **the protocol we use** in the phytoplankton team at NOC, see documentation in [docs/PROTOCOL.md](./docs/PROTOCOL.md)
