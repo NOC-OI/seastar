@@ -78,7 +78,7 @@ class IFCBEntryProvider:
         self.options = options
         self.column_sources = {}
         self.match_data_keys = {}
-        self.process_time = datetime.now().replace(tzinfo=timezone.utc)
+        self.process_time = datetime.now().astimezone()  # local time of the PC running SeaSTAR
 
         self.mangle_nulls = False
         self.allow_short_names = False
