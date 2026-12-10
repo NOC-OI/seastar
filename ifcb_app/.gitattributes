@@ -1,2 +1,0 @@
-# Windows launchers must keep CRLF line endings
-*.bat text eol=crlf
