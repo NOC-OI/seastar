@@ -8,8 +8,16 @@ import textwrap
 import datetime
 import glob
 
-# Auto-generated at build time from build-install.sh
-from .version_string import version_string
+# Auto-generated at build time from build-install.sh; missing when installed with pip from git or a source folder
+# (pip install git+https://...), where the version setuptools-scm gave the package is used instead
+try:
+    from .version_string import version_string
+except ImportError:
+    from importlib.metadata import version, PackageNotFoundError
+    try:
+        version_string = version("seastartool")
+    except PackageNotFoundError:
+        version_string = "unknown"
 
 long_help_text = """
 seastar --gui                           Launch the SeaSTAR GUI
