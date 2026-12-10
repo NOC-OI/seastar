@@ -2,6 +2,9 @@
 
 SeaSTAR (Sea-faring System for Tagging, Attribution and Redistribution) is a CLI and GUI application for processing biodiversity data collected at sea.
 
+> [!NOTE]
+> If you're looking for how we use SeaSTAR at NOC, or for the Streamlit application using SeaSTAR, head to [amandaelineau-stack/IFCB2EcoTaxa](https://github.com/amandaelineau-stack/IFCB2EcoTaxa)
+
 ## Use cases
 Currently SeaSTAR focuses on processing data collected on the IFCB instrument. It has functionality for interactions with EcoTaxa and CRAB. This repository also includes a Streamlit app used by the phytoplankton team at NOC to process IFCB data, which uses SeaSTAR internally.
 
@@ -23,8 +26,4 @@ $ seastar --help
 
 ## How to use
 
-For guides on **how to use the CLI software** (such as to extract features or generate EcoTaxa tables), see the [wiki](https://github.com/NOC-OI/seastar/wiki).
-
-For information on how to use the **Streamlit GUI app**, see documentation in [docs/using-ifcb-streamlit-app.md](./docs/using-ifcb-streamlit-app.md)
-
-For information on **the protocol we use** in the phytoplankton team at NOC, see documentation in [docs/PROTOCOL.md](./docs/PROTOCOL.md)
+For further guides on **how to use the CLI software** (such as to extract features or generate EcoTaxa tables), see the [wiki](https://github.com/NOC-OI/seastar/wiki).
