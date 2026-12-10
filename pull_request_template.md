@@ -40,7 +40,8 @@
 
 - [ ] Code reviewed by the comitting user
 - [ ] All changes/features have been tested by the comitting user, and work as intended
-- [ ] Documentation updated where appropriate
+- [ ] Documentation updated where appropriate (check if no documentation required)
+- [ ] All changes in functionality have been described and justified in this pull request
 
 ## Related Issues
 
