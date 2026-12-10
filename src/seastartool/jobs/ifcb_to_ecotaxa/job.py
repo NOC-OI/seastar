@@ -78,7 +78,7 @@ class IFCBEntryProvider:
         self.options = options
         self.column_sources = {}
         self.match_data_keys = {}
-        self.process_time = datetime.now().astimezone()  # local time of the PC running SeaSTAR
+        self.process_time = datetime.now(timezone.utc) # Explicitly ask for UTC to ensure consistency
 
         self.mangle_nulls = False
         self.allow_short_names = False
@@ -192,9 +192,6 @@ class IFCBEntryProvider:
                     raise RuntimeError("Could not parse bind column definition: \"" + bindcol_strdef+ "\". Make sure bind column definitions are in the format <input_column>:<f|t>:<output_column> (e.g. --bindcol \"Salinity PSU:f:sample_salinity_psu\").")
                 self.key_translations[bindcol_def[0]] = ("[" + bindcol_def[1] + "]", bindcol_def[2])
 
-
-        #,
-        #        "": ("[]", "")
 
         if "ship_name" in self.options.keys():
             self.static_additions["sample_ship"] = self.options["ship_name"]
@@ -384,7 +381,7 @@ class IFCBEntryProvider:
     def __next__(self):
         if self.index < len(self.roi_readers[self.reader_index].rois):
             roi = self.roi_readers[self.reader_index].rois[self.index]
-            dt = datetime.strptime(self.ifcb_ids[self.reader_index].split("_")[0], "D%Y%m%dT%H%M%S").replace(tzinfo=timezone.utc)
+            dt = datetime.strptime(self.ifcb_ids[self.reader_index].split("_")[0], "D%Y%m%dT%H%M%S").replace(tzinfo=timezone.utc) # We expect all timestamps incoming to be in UTC
             observation_id = self.ifcb_ids[self.reader_index] + "_" + str(roi.index).zfill(5)
             ifcb_bin = self.ifcb_ids[self.reader_index]
             trigger_values = {}
