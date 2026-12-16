@@ -149,17 +149,17 @@
         "volume_imaged": {
             "type": "FLOAT",
             "cli_arg": "volumeimaged",
-            "hint": "EcoTaxa column: acq_volimage"
+            "hint": "EcoTaxa column: acq_volume_imaged_ml (mL)"
         },
         "max_esd_save_threshold": {
             "type": "FLOAT",
             "cli_arg": "maxesd",
-            "hint": "EcoTaxa column: acq_max_esd"
+            "hint": "EcoTaxa column: acq_max_esd_um (micrometres)"
         },
         "min_esd_save_threshold": {
             "type": "FLOAT",
             "cli_arg": "minesd",
-            "hint": "EcoTaxa column: acq_min_esd"
+            "hint": "EcoTaxa column: acq_min_esd_um (micrometres)"
         }
     },
     "parallel": {

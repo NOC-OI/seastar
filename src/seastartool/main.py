@@ -17,7 +17,8 @@ except ImportError:
     try:
         version_string = version("seastartool")
     except PackageNotFoundError:
-        version_string = "unknown"
+        # No version to log: the installation is broken
+        sys.exit("SeaSTAR is not installed properly (no version found). Reinstall it, e.g. pip install --force-reinstall seastartool")
 
 long_help_text = """
 seastar --gui                           Launch the SeaSTAR GUI
