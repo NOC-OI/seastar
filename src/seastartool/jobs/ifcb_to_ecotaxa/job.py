@@ -536,7 +536,9 @@ class MainJob:
         self.transferred_rois = 0
         self.last_time = time.time()
 
-        os.makedirs(os.path.dirname(self.options["output_file"]), exist_ok=True)
+        output_dir = os.path.dirname(self.options["output_file"])
+        if output_dir:
+            os.makedirs(output_dir, exist_ok=True)
 
         if self.with_images:
             zip_files = 1
